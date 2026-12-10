@@ -17,9 +17,13 @@ Until your save has loaded, every tab shows one "Waiting for game data" screen.
 
 Top: the game. Bottom: the companion on the second screen.
 
-| HUD | Battle | Objectives | Stats |
-|:---:|:---:|:---:|:---:|
-| <img src="screenshots/hud.jpg" width="170" alt="HUD tab"> | <img src="screenshots/battle.jpg" width="170" alt="Battle tab"> | <img src="screenshots/objectives.jpg" width="170" alt="Objectives tab"> | <img src="screenshots/stats.jpg" width="170" alt="Stats tab"> |
+| HUD | Battle |
+|:---:|:---:|
+| <img src="screenshots/hud.jpg" width="170" alt="HUD tab"> | <img src="screenshots/battle.jpg" width="170" alt="Battle tab"> |
+
+| Objectives | Stats |
+|:---:|:---:|
+| <img src="screenshots/objectives.jpg" width="170" alt="Objectives tab"> | <img src="screenshots/stats.jpg" width="170" alt="Stats tab"> |
 
 ### Objectives: All orders or My fighters
 
@@ -45,9 +49,13 @@ In a battle, Stats opens on **Battle**: this battle's numbers for your team (or 
 
 On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
 
-| Episode details | Story episode details | Episode not reached yet |
-|:---:|:---:|:---:|
-| <img src="screenshots/episode-details-battle.jpg" width="170" alt="Episode details with objective and record"> | <img src="screenshots/episode-details-story.jpg" width="170" alt="Story episode details"> | <img src="screenshots/episode-details-locked.jpg" width="170" alt="Locked episode details"> |
+| Episode details | Story episode details |
+|:---:|:---:|
+| <img src="screenshots/episode-details-battle.jpg" width="170" alt="Episode details with objective and record"> | <img src="screenshots/episode-details-story.jpg" width="170" alt="Story episode details"> |
+
+| Episode not reached yet | |
+|:---:|:---:|
+| <img src="screenshots/episode-details-locked.jpg" width="170" alt="Locked episode details"> | |
 
 ## Requirements
 
