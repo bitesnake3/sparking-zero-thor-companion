@@ -17,29 +17,29 @@ Until your save has loaded, every tab shows one "Waiting for game data" screen.
 
 Top: the game. Bottom: the companion on the second screen.
 
-<table><tr><td align="center"><img src="screenshots/hud.jpg" width="120" alt="HUD"><br>HUD</td><td align="center"><img src="screenshots/battle.jpg" width="120" alt="Battle"><br>Battle</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/hud.jpg" width="112" alt="HUD"><br>HUD</td><td align="center"><img src="screenshots/battle.jpg" width="112" alt="Battle"><br>Battle</td></tr></table>
 
-<table><tr><td align="center"><img src="screenshots/objectives.jpg" width="120" alt="Objectives"><br>Objectives</td><td align="center"><img src="screenshots/stats.jpg" width="120" alt="Stats"><br>Stats</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/objectives.jpg" width="112" alt="Objectives"><br>Objectives</td><td align="center"><img src="screenshots/stats.jpg" width="112" alt="Stats"><br>Stats</td></tr></table>
 
 ### Objectives: All orders or My fighters
 
 During a battle, Objectives lists the Zen-Oh's Orders that can still move in it, closest to done first, counting this battle's progress live. Tap **My fighters** to keep only the orders for the fighters on your team (their proficiency and their own moves); **All orders** shows the rest again.
 
-<table><tr><td align="center"><img src="screenshots/objectives.jpg" width="120" alt="All orders"><br>All orders</td><td align="center"><img src="screenshots/objectives-my-fighters.jpg" width="120" alt="My fighters"><br>My fighters</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/objectives.jpg" width="112" alt="All orders"><br>All orders</td><td align="center"><img src="screenshots/objectives-my-fighters.jpg" width="112" alt="My fighters"><br>My fighters</td></tr></table>
 
 ### Stats: Battle or Global
 
 In a battle, Stats opens on **Battle**: this battle's numbers for your team (or one fighter, tap their card) against the opponent's. Tap **Global** for your all-time Battle Record. Outside a battle, Stats shows the Battle Record.
 
-<table><tr><td align="center"><img src="screenshots/stats.jpg" width="120" alt="Battle"><br>Battle</td><td align="center"><img src="screenshots/stats-global.jpg" width="120" alt="Global"><br>Global</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/stats.jpg" width="112" alt="Battle"><br>Battle</td><td align="center"><img src="screenshots/stats-global.jpg" width="112" alt="Global"><br>Global</td></tr></table>
 
 ### Episode Battle
 
-<table><tr><td align="center"><img src="screenshots/episode-objectives.jpg" width="120" alt="Battle objectives"><br>Battle objectives</td><td align="center"><img src="screenshots/episode-map-routes.jpg" width="120" alt="Routes on the map"><br>Routes on the map</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/episode-objectives.jpg" width="112" alt="Battle objectives"><br>Battle objectives</td><td align="center"><img src="screenshots/episode-map-routes.jpg" width="112" alt="Routes on the map"><br>Routes on the map</td></tr></table>
 
 On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
 
-<table><tr><td align="center"><img src="screenshots/episode-details-battle.jpg" width="120" alt="Battle episode"><br>Battle episode</td><td align="center"><img src="screenshots/episode-details-story.jpg" width="120" alt="Story episode"><br>Story episode</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/episode-details-battle.jpg" width="112" alt="Battle episode"><br>Battle episode</td><td align="center"><img src="screenshots/episode-details-story.jpg" width="112" alt="Story episode"><br>Story episode</td></tr></table>
 
 ## Requirements
 
