@@ -39,7 +39,7 @@ In a battle, Stats opens on **Battle**: this battle's numbers for your team (or 
 
 On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
 
-<table><tr><td align="center"><img src="screenshots/episode-details-battle.jpg" width="120" alt="Episode details"><br>Episode details</td><td align="center"><img src="screenshots/episode-details-story.jpg" width="120" alt="Story episode details"><br>Story episode details</td></tr></table>
+<table><tr><td align="center"><img src="screenshots/episode-details-battle.jpg" width="120" alt="Battle episode"><br>Battle episode</td><td align="center"><img src="screenshots/episode-details-story.jpg" width="120" alt="Story episode"><br>Story episode</td></tr></table>
 
 ## Requirements
 
