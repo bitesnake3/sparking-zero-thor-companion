@@ -352,7 +352,7 @@ def hud_derived(sel):
         {'name': 'me.tfk', 'expr': 'me.hud && (w.mine || w.cpu) && sz.tf0_ok >= 0'},
         {'name': 'me.tfn', 'expr': ' + '.join(f'(sz.tf{i}_ok >= 1 && sz.tf{i}_cost <= me.sk)' for i in range(4))},
         {'name': 'me.tfforms', 'expr': ' + '.join(f'(sz.tf{i}_ok >= 1)' for i in range(4))},
-        {'name': 'me.tflock', 'expr': 'me.tfk && me.tfforms >= 1 && sz.ep_noform >= 1 && w.mine'},
+        {'name': 'me.tflock', 'expr': 'me.tfk && me.tfforms >= 1 && (sz.ep_noform >= 1 || sz.tut >= 1) && w.mine'},
         {'name': 'me.tfnone', 'expr': 'me.tfk && me.tfforms < 1'},
         {'name': 'me.tfsome', 'expr': 'me.tfk && me.tfforms >= 1 && me.tflock < 1'},
         {'name': 'op.tfk', 'expr': 'op.hud && sz.otf0_ok >= 0'},

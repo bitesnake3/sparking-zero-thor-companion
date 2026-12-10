@@ -74,7 +74,7 @@ NDK=/path/to/android-ndk-r27c EDEN_SRC=/path/to/eden-duo sh module/build-android
 
 ```sh
 python build_dualscreen_package.py --package package --output out --title-id 010035F022078000 \
-  --name "Sparking Zero Thor companion" --version 0.40.9 --min-runtime 17 \
+  --name "Sparking Zero Thor companion" --version 0.40.10 --min-runtime 17 \
   --module android-arm64-v8a=module/out/010035F022078000.so --build-id 68EDAFD68C7BC1A1AF50B82AAC83801800000000000000000000000000000000
 ```
 

@@ -1879,6 +1879,15 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
         inst->had_fighter = !id.empty();
         const bool episode = Episode(inst, host, !id.empty());
+        // v0.40.10: the opening tutorial (GameInstance +0x1294 BattlePauseMode 4 Tutorial) ignores transformations
+        // until it ends: no flag for it was found on the fighter, so the companion locks them for the whole tutorial.
+        {
+            uint64_t world = 0, gi = 0;
+            uint8_t pause_mode = 0;
+            const bool tut = !id.empty() && Rd(host, host->main_base + 0x9AF42F8, world) && world &&
+                             Rd(host, world + 0x1B8, gi) && gi && Rd(host, gi + 0x1294, pause_mode) && pause_mode == 4;
+            host->publish_i64(host->userdata, "sz.tut", tut ? 1 : 0);
+        }
         Objectives(inst, host, team, !id.empty(), episode);
         Routes(inst, host, !id.empty(), episode);
         Stats(inst, host, !id.empty());

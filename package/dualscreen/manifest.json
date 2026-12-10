@@ -11,7 +11,7 @@
   "libraries": {
    "android-arm64-v8a": {
     "path": "modules/android-arm64-v8a/010035F022078000.so",
-    "sha256": "56ef79e482dcbc6d03834d6dd49c13b91260cb2a0685fec72f2f74feba66a834"
+    "sha256": "41002678ebb40ae3560c715a67fd2c790f18fd630acb49cd8cd130e07d123e06"
    }
   }
  },
@@ -30164,19 +30164,19 @@
   },
   {
    "name": "tfy.blocked",
-   "expr": "sz.tf0_ok < 1 || sz.tf0_cost > skill.raw || sz.ep_noform >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
+   "expr": "sz.tf0_ok < 1 || sz.tf0_cost > skill.raw || sz.ep_noform >= 1 || sz.tut >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
   },
   {
    "name": "tfx.blocked",
-   "expr": "sz.tf1_ok < 1 || sz.tf1_cost > skill.raw || sz.ep_noform >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
+   "expr": "sz.tf1_ok < 1 || sz.tf1_cost > skill.raw || sz.ep_noform >= 1 || sz.tut >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
   },
   {
    "name": "tfa.blocked",
-   "expr": "sz.tf2_ok < 1 || sz.tf2_cost > skill.raw || sz.ep_noform >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
+   "expr": "sz.tf2_ok < 1 || sz.tf2_cost > skill.raw || sz.ep_noform >= 1 || sz.tut >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
   },
   {
    "name": "tfb.blocked",
-   "expr": "sz.tf3_ok < 1 || sz.tf3_cost > skill.raw || sz.ep_noform >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
+   "expr": "sz.tf3_ok < 1 || sz.tf3_cost > skill.raw || sz.ep_noform >= 1 || sz.tut >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05"
   },
   {
    "name": "swy.blocked",
@@ -38384,7 +38384,7 @@
   },
   {
    "name": "me.tflock",
-   "expr": "me.tfk && me.tfforms >= 1 && sz.ep_noform >= 1 && w.mine"
+   "expr": "me.tfk && me.tfforms >= 1 && (sz.ep_noform >= 1 || sz.tut >= 1) && w.mine"
   },
   {
    "name": "me.tfnone",
@@ -38452,7 +38452,7 @@
   },
   {
    "name": "tf.lock",
-   "expr": "battle.live && sz.ep_noform >= 1 && tf.none < 1"
+   "expr": "battle.live && (sz.ep_noform >= 1 || sz.tut >= 1) && tf.none < 1"
   },
   {
    "name": "sw.lock",

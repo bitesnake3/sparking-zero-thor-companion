@@ -464,7 +464,7 @@ def derived():
            {'name': 'bt.spkon', 'expr': 'gauge.ready && spark.raw > 0'},
            {'name': 'sw.icon', 'expr': 'team.ok && sz.sw_cd <= 0 && sw.count > 0'},
            {'name': 'sw.solo', 'expr': 'battle.live && sz.team_n <= 1'},
-           {'name': 'tf.lock', 'expr': 'battle.live && sz.ep_noform >= 1 && tf.none < 1'},
+           {'name': 'tf.lock', 'expr': 'battle.live && (sz.ep_noform >= 1 || sz.tut >= 1) && tf.none < 1'},  # v0.40.10: the opening tutorial too
            {'name': 'sw.lock', 'expr': 'battle.live && sz.ep_nochange >= 1 && sw.solo < 1'},
            {'name': 'sw.hdron', 'expr': 'team.ok && sz.sw_cd <= 0 && sw.count > 0 && sz.ep_nochange < 1'},
            {'name': 'sw.hdrwait', 'expr': 'team.ok && sz.sw_cd > 0 && sw.count > 0 && sz.ep_nochange < 1'},

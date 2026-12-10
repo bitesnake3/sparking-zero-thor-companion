@@ -1286,7 +1286,7 @@ def build(g):
                     {'name':'team.ok','expr':'sz.team_n >= 1'},
                     *({'name':f'tf{f}.short','expr':f'sz.tf{i}_ok >= 1 && sz.tf{i}_cost > skill.raw'} for i,f in enumerate('yxab')),
                     *({'name':f'tf{f}.ready','expr':f'sz.tf{i}_ok >= 1 && sz.tf{i}_cost <= skill.raw'} for i,f in enumerate('yxab')),
-                    *({'name':f'tf{f}.blocked','expr':f'sz.tf{i}_ok < 1 || sz.tf{i}_cost > skill.raw || sz.ep_noform >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05'} for i,f in enumerate('yxab')),
+                    *({'name':f'tf{f}.blocked','expr':f'sz.tf{i}_ok < 1 || sz.tf{i}_cost > skill.raw || sz.ep_noform >= 1 || sz.tut >= 1 || tfcd.max > 0 && tfcd.max < 600 && tfcd.max - tfcd.wait > 0.05'} for i,f in enumerate('yxab')),
                     *({'name':f'sw{f}.blocked','expr':f'sz.sw{i}_ok < 1 || sz.sw_cd > 0 || sz.sw{i}_hp == 0 || sz.ep_nochange >= 1'} for i,f in enumerate('yxab')),
                     *({'name':f'sw{f}.hp_ok','expr':f'sz.sw{i}_ok >= 1 && sz.sw{i}_hp >= 0'} for i,f in enumerate('yxab')),
                     *({'name':f'tm{i}.hp_ok','expr':f'sz.tm{i}_ok >= 1 && sz.tm{i}_hp >= 0'} for i in range(5)),
