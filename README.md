@@ -25,6 +25,12 @@ Top: the game. Bottom: the companion on the second screen.
 |:---:|:---:|:---:|
 | ![Stats tab](screenshots/stats.jpg) | ![Ultimate locked for now](screenshots/mission-lock.jpg) | ![Waiting for game data](screenshots/waiting.jpg) |
 
+### Episode Battle
+
+| This battle's objectives | Routes during the battle | Routes on the Episode map |
+|:---:|:---:|:---:|
+| ![Episode objectives with time left](screenshots/episode-objectives.jpg) | ![Routes in an Episode Battle](screenshots/episode-routes.jpg) | ![Routes on the Episode map](screenshots/episode-map-routes.jpg) |
+
 ## Requirements
 
 - Eden Duo with dual-screen companion support (package runtime 17 or newer; use a current Eden Duo build).
