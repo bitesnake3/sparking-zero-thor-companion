@@ -11,7 +11,7 @@
   "libraries": {
    "android-arm64-v8a": {
     "path": "modules/android-arm64-v8a/010035F022078000.so",
-    "sha256": "a7ab851db82292598aa28a08fea0c6c0197699eeb214fd07cfe039e2ec704ba2"
+    "sha256": "56ef79e482dcbc6d03834d6dd49c13b91260cb2a0685fec72f2f74feba66a834"
    }
   }
  },

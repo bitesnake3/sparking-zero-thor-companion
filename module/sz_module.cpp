@@ -480,6 +480,8 @@ struct Instance {
     int64_t obj_mine = 0;  // Objectives filter (companion flag ob.mine): only orders for your fighters, in battle
     std::vector<std::pair<std::string, int64_t>> obj_pub;
     std::vector<std::pair<std::string, int64_t>> obj_good;  // v0.40.1: the last set that had mission data
+    std::chrono::steady_clock::time_point save_since{};  // v0.40.9: when the game last said the save has loaded
+    bool obj_real = false;  // v0.40.9: this session has read real (non-zero) order progress
     std::chrono::steady_clock::time_point st_next{};
     std::vector<std::pair<std::string, int64_t>> st_pub;  // Stats tab values, republished every sample
     std::chrono::steady_clock::time_point ep_next{};
@@ -1557,6 +1559,18 @@ void Routes(Instance* inst, const EdenDsmodHostApi* host, bool in_battle, bool e
     pub("sz.rt_dslot", (xp >= 0 && xp < kDetSlotN) ? int(kDetSlot[xp]) : 3);
 }
 
+// v0.40.9: the game's own "save has loaded" flag: GameEngine (main+0x9AEFA30) +0x310 GameSingleton +0xAA8
+// SSSaveDataManager +0xCF MainGameSaveDataLoadEnd. 0 through the boot screens, 1 from the title screen on
+// (measured on PC with a new save and with an existing one).
+bool MainSaveLoaded(const EdenDsmodHostApi* host) {
+    uint64_t ge = 0, sg = 0, sdm = 0;
+    uint8_t end = 0;
+    if (!Rd(host, host->main_base + 0x9AEFA30, ge) || !ge || !Rd(host, ge + 0x310, sg) || !sg) return false;
+    if (ClassName(host, sg) != "BP_KoratGameSingleton_C") return false;
+    if (!Rd(host, sg + 0xAA8, sdm) || !sdm || ClassName(host, sdm) != "SSSaveDataManager") return false;
+    return Rd(host, sdm + 0xCF, end) && end == 1;
+}
+
 void Objectives(Instance* inst, const EdenDsmodHostApi* host, const std::vector<Member>& team, bool in_battle, bool episode = false) {
     const auto now = std::chrono::steady_clock::now();
     const bool started = in_battle && !inst->obj_in_battle;
@@ -1601,7 +1615,8 @@ void Objectives(Instance* inst, const EdenDsmodHostApi* host, const std::vector<
         for (const auto& m : team) inst->obj_team.push_back(m.fighter.substr(0, 7));
     }
     std::unordered_map<std::string, std::pair<int32_t, uint8_t>> prog;
-    bool ok = ReadMissions(inst, host, prog);
+    const bool table = ReadMissions(inst, host, prog);
+    bool ok = table;
     // While the game boots the mission table exists but is still all zeros (the save is not loaded yet):
     // treat that as no data rather than showing every order at 0%.
     if (ok) {
@@ -1610,7 +1625,19 @@ void Objectives(Instance* inst, const EdenDsmodHostApi* host, const std::vector<
         for (const auto& [k, v] : prog)
             if (k.rfind("MIS_", 0) == 0 && (v.first != 0 || v.second != 0)) { any = true; break; }
         ok = any;
+        if (any) inst->obj_real = true;
     }
+    // v0.40.9: a new save's orders really are all at zero, so the companion waited forever on a new game. Trust an
+    // all-zero table once the game has said for 3 s that the save has loaded, unless this session already saw real
+    // progress (then an empty read is the loading moment of v0.40.1 and the last good data is kept below).
+    if (MainSaveLoaded(host)) {
+        if (inst->save_since == std::chrono::steady_clock::time_point{}) inst->save_since = now;
+    } else {
+        inst->save_since = {};
+    }
+    if (!ok && table && !inst->obj_real && inst->save_since != std::chrono::steady_clock::time_point{} &&
+        now - inst->save_since >= std::chrono::seconds(3))
+        ok = true;
     {
         static int last = -1, said = 0;  // log the first changes only (a Thor boot report showed the panel flickering)
         const int now_ok = ok ? 1 : 0;
