@@ -1,6 +1,6 @@
 # Sparking! ZERO Thor Companion
 
-A second-screen companion for **DRAGON BALL Sparking! ZERO** on [Eden Duo](https://github.com/igawa6/eden-duo), made for dual-screen Android handhelds such as the AYN Thor. The bottom screen becomes a live, touchable panel for the fight on the top screen.
+A second-screen companion for **DRAGON BALL Sparking! ZERO** for [Peanuts Native](https://github.com/igawa6/peanuts-native) and [Eden Duo](https://github.com/igawa6/eden-duo), made for dual-screen Android handhelds such as the AYN Thor. Developed and played on an AYN Thor with Peanuts Native. The bottom screen becomes a live, touchable panel for the fight on the top screen.
 
 This is an unofficial fan project. It is not affiliated with or endorsed by Bandai Namco, Spike Chunsoft, Bird Studio, Shueisha or Toei Animation. DRAGON BALL and Sparking! ZERO are trademarks of their owners.
 
@@ -51,14 +51,16 @@ On the Episode map, touch and hold an episode in Routes to open its details; tap
 
 ## Requirements
 
-- Eden Duo with dual-screen companion support (package runtime 17 or newer; use a current Eden Duo build).
-- An AYN Thor or another device Eden Duo supports for companions (Android arm64 module).
+- [Peanuts Native](https://github.com/igawa6/peanuts-native) or [Eden Duo](https://github.com/igawa6/eden-duo), current builds (companion package runtime 17 or newer). Both use the same companion format.
+- An AYN Thor or another dual-screen Android handheld (Android arm64 module).
 - Your own copy of DRAGON BALL Sparking! ZERO (title `010035F022078000`) with update **2.0.76** (executable build ID `68EDAFD68C7BC1A1`). Other game versions are not supported: the companion stays on "Waiting for game data".
 
 ## Install
 
-1. Download `010035F022078000.dsmod.zip` from the Releases page.
-2. In Eden Duo, open the game's **Add-ons** menu and install the package.
+1. Download `010035F022078000.dsmod.zip` from the Releases page and copy it to the device.
+2. Install it:
+   - **Peanuts Native:** Settings → Screens → Dual-screen companions → **Install from file**, then pick the `.dsmod.zip`.
+   - **Eden Duo:** open the game's **Add-ons** menu and install the package.
 3. Start the game. The companion appears on the second screen.
 
 ## How it works
