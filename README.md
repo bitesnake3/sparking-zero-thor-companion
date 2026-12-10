@@ -19,7 +19,7 @@ Top: the game. Bottom: the companion on the second screen.
 
 | HUD | Battle | Objectives | Stats |
 |:---:|:---:|:---:|:---:|
-| ![HUD tab](screenshots/hud.jpg) | ![Battle tab](screenshots/battle.jpg) | ![Objectives tab](screenshots/objectives.jpg) | ![Stats tab](screenshots/stats.jpg) |
+| <img src="screenshots/hud.jpg" width="200" alt="HUD tab"> | <img src="screenshots/battle.jpg" width="200" alt="Battle tab"> | <img src="screenshots/objectives.jpg" width="200" alt="Objectives tab"> | <img src="screenshots/stats.jpg" width="200" alt="Stats tab"> |
 
 ### Objectives: All orders or My fighters
 
@@ -27,7 +27,7 @@ During a battle, Objectives lists the Zen-Oh's Orders that can still move in it,
 
 | All orders | My fighters |
 |:---:|:---:|
-| ![All orders](screenshots/objectives.jpg) | ![My fighters](screenshots/objectives-my-fighters.jpg) |
+| <img src="screenshots/objectives.jpg" width="200" alt="All orders"> | <img src="screenshots/objectives-my-fighters.jpg" width="200" alt="My fighters"> |
 
 ### Stats: Battle or Global
 
@@ -35,19 +35,19 @@ In a battle, Stats opens on **Battle**: this battle's numbers for your team (or 
 
 | Battle | Global |
 |:---:|:---:|
-| ![Battle stats](screenshots/stats.jpg) | ![Global stats](screenshots/stats-global.jpg) |
+| <img src="screenshots/stats.jpg" width="200" alt="Battle stats"> | <img src="screenshots/stats-global.jpg" width="200" alt="Global stats"> |
 
 ### Episode Battle
 
 | This battle's objectives | Routes on the Episode map |
 |:---:|:---:|
-| ![Episode objectives with time left](screenshots/episode-objectives.jpg) | ![Routes on the Episode map](screenshots/episode-map-routes.jpg) |
+| <img src="screenshots/episode-objectives.jpg" width="200" alt="Episode objectives with time left"> | <img src="screenshots/episode-map-routes.jpg" width="200" alt="Routes on the Episode map"> |
 
 On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
 
 | Episode details | Story episode details | Episode not reached yet |
 |:---:|:---:|:---:|
-| ![Episode details with objective and record](screenshots/episode-details-battle.jpg) | ![Story episode details](screenshots/episode-details-story.jpg) | ![Locked episode details](screenshots/episode-details-locked.jpg) |
+| <img src="screenshots/episode-details-battle.jpg" width="200" alt="Episode details with objective and record"> | <img src="screenshots/episode-details-story.jpg" width="200" alt="Story episode details"> | <img src="screenshots/episode-details-locked.jpg" width="200" alt="Locked episode details"> |
 
 ## Requirements
 
