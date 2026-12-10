@@ -241,6 +241,16 @@ def big_digits():
 
 
 WAIT_TABS = ['hud', 'battle', 'objectives', 'stats']
+# v0.40.8: another game build: the host refuses the module (it checks all 32 bytes of the build ID) and publishes
+# module_error; no picture can be drawn then, so these use the runtime's own font.
+UNSUPPORTED = [
+    {'type': 'label', 'rect': [620, 470, 1, 70], 'text_scale': 5, 'color': '#FFFFD35A', 'align': 'center',
+     'text': 'Needs game update 2.0.76', 'need_bind': 'module_error'},
+    {'type': 'label', 'rect': [620, 560, 1, 50], 'text_scale': 3, 'color': '#FFB8C4DE', 'align': 'center',
+     'text': 'This companion supports game update 2.0.76 only', 'need_bind': 'module_error'},
+    {'type': 'label', 'rect': [620, 620, 1, 50], 'text_scale': 2, 'color': '#FF8A96B0', 'align': 'center',
+     'bind_text': 'module_error_message', 'need_bind': 'module_error'},
+]
 _wait_done = []
 
 
@@ -268,7 +278,7 @@ def save_page(im, key, hotspots=()):
     wait_art()
     return {'id': key, 'widgets': [image([0,0,W,H], 'wait_all.png'),
                                    image([0,0,W,H], f'page_{key}.png', need_bind='game.ready'), *hotspots,
-                                   image([0,0,W,H], 'wait_all.png', need_bind='!game.ready')]}
+                                   image([0,0,W,H], 'wait_all.png', need_bind='!game.ready'), *UNSUPPORTED]}
 
 
 def image(rect, name, **extra):

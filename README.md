@@ -45,7 +45,7 @@ On the Episode map, touch and hold an episode in Routes to open its details; tap
 
 - [Peanuts Native](https://github.com/igawa6/peanuts-native) or [Eden Duo](https://github.com/igawa6/eden-duo), current builds (companion package runtime 17 or newer). Both use the same companion format.
 - An AYN Thor or another dual-screen Android handheld (Android arm64 module).
-- Your own copy of DRAGON BALL Sparking! ZERO (title `010035F022078000`) with update **2.0.76** (executable build ID `68EDAFD68C7BC1A1`). Other game versions are not supported: the companion stays on "Waiting for game data".
+- Your own copy of DRAGON BALL Sparking! ZERO (title `010035F022078000`) with update **2.0.76** (executable build ID `68EDAFD68C7BC1A1AF50B82AAC838018`). Other game versions are not supported: the companion shows "Needs game update 2.0.76" and does nothing else.
 
 ## Install
 
@@ -74,8 +74,8 @@ NDK=/path/to/android-ndk-r27c EDEN_SRC=/path/to/eden-duo sh module/build-android
 
 ```sh
 python build_dualscreen_package.py --package package --output out --title-id 010035F022078000 \
-  --name "Sparking Zero Thor companion" --version 0.40.7 --min-runtime 17 \
-  --module android-arm64-v8a=module/out/010035F022078000.so --build-id 68EDAFD68C7BC1A1
+  --name "Sparking Zero Thor companion" --version 0.40.8 --min-runtime 17 \
+  --module android-arm64-v8a=module/out/010035F022078000.so --build-id 68EDAFD68C7BC1A1AF50B82AAC83801800000000000000000000000000000000
 ```
 
 ### Regenerating the drawing steps

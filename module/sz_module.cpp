@@ -65,7 +65,11 @@ extern "C" {
 
 namespace {
 
-constexpr const char* kBuild = "68EDAFD68C7BC1A1";
+// v0.40.8: the whole 32-byte build ID of update 2.0.76's main (the host passes it upper case, zero padded);
+// any other build is refused, so the addresses below never run on a build they were not found in.
+constexpr const char* kBuild = "68EDAFD68C7BC1A1AF50B82AAC83801800000000000000000000000000000000";
+constexpr uint8_t kBuildId[32] = {0x68, 0xED, 0xAF, 0xD6, 0x8C, 0x7B, 0xC1, 0xA1, 0xAF, 0x50, 0xB8,
+                                  0x2A, 0xAC, 0x83, 0x80, 0x18};
 constexpr const char* kFacePrefix = "module:sz:face/";
 // HUD busts (v0.23 design): the same chip as a transparent head-and-shoulders cut with a soft bottom edge;
 // "bustr" is mirrored for the opponent side.
@@ -847,10 +851,11 @@ std::vector<uint8_t> Bust(const std::vector<uint8_t>& rgba, int w, int h, int ou
 }
 
 EdenDsmodBool SupportsBuild(const char* build) {
-    return build && std::strncmp(build, kBuild, 16) == 0 ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
+    return build && std::strcmp(build, kBuild) == 0 ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
 }
 
 void* Create(const EdenDsmodHostApi* host, const char*) {
+    if (!host || std::memcmp(host->build_id, kBuildId, sizeof(kBuildId)) != 0) return nullptr;
     auto* inst = new Instance;
     Log(host, EDEN_DSMOD_LOG_INFO, "module ready");
     return inst;

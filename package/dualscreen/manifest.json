@@ -6,12 +6,12 @@
  "module": {
   "abi": 1,
   "build_ids": [
-   "68EDAFD68C7BC1A1"
+   "68EDAFD68C7BC1A1AF50B82AAC83801800000000000000000000000000000000"
   ],
   "libraries": {
    "android-arm64-v8a": {
     "path": "modules/android-arm64-v8a/010035F022078000.so",
-    "sha256": "cb642bab5ec93df4d58616593d760459f8f190b543e0aefad96c9adb783a8493"
+    "sha256": "a7ab851db82292598aa28a08fea0c6c0197699eeb214fd07cfe039e2ec704ba2"
    }
   }
  },
@@ -12022,6 +12022,48 @@
      ],
      "src": "module:sz:art/wait_all.png",
      "need_bind": "!game.ready"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      1,
+      70
+     ],
+     "text_scale": 5,
+     "color": "#FFFFD35A",
+     "align": "center",
+     "text": "Needs game update 2.0.76",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      560,
+      1,
+      50
+     ],
+     "text_scale": 3,
+     "color": "#FFB8C4DE",
+     "align": "center",
+     "text": "This companion supports game update 2.0.76 only",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      620,
+      1,
+      50
+     ],
+     "text_scale": 2,
+     "color": "#FF8A96B0",
+     "align": "center",
+     "bind_text": "module_error_message",
+     "need_bind": "module_error"
     }
    ]
   },
@@ -13385,6 +13427,48 @@
      ],
      "src": "module:sz:art/wait_all.png",
      "need_bind": "!game.ready"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      1,
+      70
+     ],
+     "text_scale": 5,
+     "color": "#FFFFD35A",
+     "align": "center",
+     "text": "Needs game update 2.0.76",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      560,
+      1,
+      50
+     ],
+     "text_scale": 3,
+     "color": "#FFB8C4DE",
+     "align": "center",
+     "text": "This companion supports game update 2.0.76 only",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      620,
+      1,
+      50
+     ],
+     "text_scale": 2,
+     "color": "#FF8A96B0",
+     "align": "center",
+     "bind_text": "module_error_message",
+     "need_bind": "module_error"
     }
    ]
   },
@@ -15422,6 +15506,48 @@
      ],
      "src": "module:sz:art/wait_all.png",
      "need_bind": "!game.ready"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      1,
+      70
+     ],
+     "text_scale": 5,
+     "color": "#FFFFD35A",
+     "align": "center",
+     "text": "Needs game update 2.0.76",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      560,
+      1,
+      50
+     ],
+     "text_scale": 3,
+     "color": "#FFB8C4DE",
+     "align": "center",
+     "text": "This companion supports game update 2.0.76 only",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      620,
+      1,
+      50
+     ],
+     "text_scale": 2,
+     "color": "#FF8A96B0",
+     "align": "center",
+     "bind_text": "module_error_message",
+     "need_bind": "module_error"
     }
    ]
   },
@@ -22575,6 +22701,48 @@
      ],
      "src": "module:sz:art/wait_all.png",
      "need_bind": "!game.ready"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      1,
+      70
+     ],
+     "text_scale": 5,
+     "color": "#FFFFD35A",
+     "align": "center",
+     "text": "Needs game update 2.0.76",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      560,
+      1,
+      50
+     ],
+     "text_scale": 3,
+     "color": "#FFB8C4DE",
+     "align": "center",
+     "text": "This companion supports game update 2.0.76 only",
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      620,
+      1,
+      50
+     ],
+     "text_scale": 2,
+     "color": "#FF8A96B0",
+     "align": "center",
+     "bind_text": "module_error_message",
+     "need_bind": "module_error"
     }
    ]
   },

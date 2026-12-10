@@ -4,7 +4,7 @@ import os
 import sys
 
 TITLE = "010035F022078000"
-VERSION = "0.40.7"
+VERSION = "0.40.8"
 FONT_PATH = os.environ.get("FONT_PATH", "C:/Windows/Fonts/calibriz.ttf" if os.name == "nt" else
                            "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf")
 
