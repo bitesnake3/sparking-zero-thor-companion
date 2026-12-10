@@ -31,6 +31,12 @@ Top: the game. Bottom: the companion on the second screen.
 |:---:|:---:|:---:|
 | ![Episode objectives with time left](screenshots/episode-objectives.jpg) | ![Routes in an Episode Battle](screenshots/episode-routes.jpg) | ![Routes on the Episode map](screenshots/episode-map-routes.jpg) |
 
+On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
+
+| Episode details | Story episode details | Episode not reached yet |
+|:---:|:---:|:---:|
+| ![Episode details with objective and record](screenshots/episode-details-battle.jpg) | ![Story episode details](screenshots/episode-details-story.jpg) | ![Locked episode details](screenshots/episode-details-locked.jpg) |
+
 ## Requirements
 
 - Eden Duo with dual-screen companion support (package runtime 17 or newer; use a current Eden Duo build).
