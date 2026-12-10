@@ -6,9 +6,9 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Band
 
 ## What it shows
 
-- **HUD**: both fighters' health, Ki, Skill Count, Sparking! state, switch and transform readiness.
+- **HUD**: both fighters' health, Ki, Skill Count, Sparking! state, switch and transform readiness. While this tab is open, the game's own HUD on the top screen is hidden, so the fight has the whole screen.
 - **Battle**: your Blasts, Ultimate, Skills, transformations and team switches as touch buttons, with costs, what you still need, and moves an Episode mission has locked for now.
-- **Objectives**: Zen-Oh's Orders, counted live during real battles (All orders or My fighters), plus the current Episode Battle's objectives and routes.
+- **Objectives**: Zen-Oh's Orders, counted live during real battles, plus the current Episode Battle's objectives and routes.
 - **Stats**: this battle's numbers for your team and the opponent, and your all-time Battle Record.
 
 Until your save has loaded, every tab shows one "Waiting for game data" screen.
@@ -17,19 +17,31 @@ Until your save has loaded, every tab shows one "Waiting for game data" screen.
 
 Top: the game. Bottom: the companion on the second screen.
 
-| Battle | HUD | Objectives |
-|:---:|:---:|:---:|
-| ![Battle tab](screenshots/battle.jpg) | ![HUD tab](screenshots/hud.jpg) | ![Objectives tab](screenshots/objectives.jpg) |
+| HUD | Battle | Objectives | Stats |
+|:---:|:---:|:---:|:---:|
+| ![HUD tab](screenshots/hud.jpg) | ![Battle tab](screenshots/battle.jpg) | ![Objectives tab](screenshots/objectives.jpg) | ![Stats tab](screenshots/stats.jpg) |
 
-| Stats | Move locked by a mission | While the game loads |
-|:---:|:---:|:---:|
-| ![Stats tab](screenshots/stats.jpg) | ![Ultimate locked for now](screenshots/mission-lock.jpg) | ![Waiting for game data](screenshots/waiting.jpg) |
+### Objectives: All orders or My fighters
+
+During a battle, Objectives lists the Zen-Oh's Orders that can still move in it, closest to done first, counting this battle's progress live. Tap **My fighters** to keep only the orders for the fighters on your team (their proficiency and their own moves); **All orders** shows the rest again.
+
+| All orders | My fighters |
+|:---:|:---:|
+| ![All orders](screenshots/objectives.jpg) | ![My fighters](screenshots/objectives-my-fighters.jpg) |
+
+### Stats: Battle or Global
+
+In a battle, Stats opens on **Battle**: this battle's numbers for your team (or one fighter, tap their card) against the opponent's. Tap **Global** for your all-time Battle Record. Outside a battle, Stats shows the Battle Record.
+
+| Battle | Global |
+|:---:|:---:|
+| ![Battle stats](screenshots/stats.jpg) | ![Global stats](screenshots/stats-global.jpg) |
 
 ### Episode Battle
 
-| This battle's objectives | Routes during the battle | Routes on the Episode map |
-|:---:|:---:|:---:|
-| ![Episode objectives with time left](screenshots/episode-objectives.jpg) | ![Routes in an Episode Battle](screenshots/episode-routes.jpg) | ![Routes on the Episode map](screenshots/episode-map-routes.jpg) |
+| This battle's objectives | Routes on the Episode map |
+|:---:|:---:|
+| ![Episode objectives with time left](screenshots/episode-objectives.jpg) | ![Routes on the Episode map](screenshots/episode-map-routes.jpg) |
 
 On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
 
