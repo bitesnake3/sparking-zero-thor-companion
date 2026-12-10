@@ -19,7 +19,7 @@ Top: the game. Bottom: the companion on the second screen.
 
 | HUD | Battle | Objectives | Stats |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/hud.jpg" width="200" alt="HUD tab"> | <img src="screenshots/battle.jpg" width="200" alt="Battle tab"> | <img src="screenshots/objectives.jpg" width="200" alt="Objectives tab"> | <img src="screenshots/stats.jpg" width="200" alt="Stats tab"> |
+| <img src="screenshots/hud.jpg" width="170" alt="HUD tab"> | <img src="screenshots/battle.jpg" width="170" alt="Battle tab"> | <img src="screenshots/objectives.jpg" width="170" alt="Objectives tab"> | <img src="screenshots/stats.jpg" width="170" alt="Stats tab"> |
 
 ### Objectives: All orders or My fighters
 
@@ -27,7 +27,7 @@ During a battle, Objectives lists the Zen-Oh's Orders that can still move in it,
 
 | All orders | My fighters |
 |:---:|:---:|
-| <img src="screenshots/objectives.jpg" width="200" alt="All orders"> | <img src="screenshots/objectives-my-fighters.jpg" width="200" alt="My fighters"> |
+| <img src="screenshots/objectives.jpg" width="170" alt="All orders"> | <img src="screenshots/objectives-my-fighters.jpg" width="170" alt="My fighters"> |
 
 ### Stats: Battle or Global
 
@@ -35,19 +35,19 @@ In a battle, Stats opens on **Battle**: this battle's numbers for your team (or 
 
 | Battle | Global |
 |:---:|:---:|
-| <img src="screenshots/stats.jpg" width="200" alt="Battle stats"> | <img src="screenshots/stats-global.jpg" width="200" alt="Global stats"> |
+| <img src="screenshots/stats.jpg" width="170" alt="Battle stats"> | <img src="screenshots/stats-global.jpg" width="170" alt="Global stats"> |
 
 ### Episode Battle
 
 | This battle's objectives | Routes on the Episode map |
 |:---:|:---:|
-| <img src="screenshots/episode-objectives.jpg" width="200" alt="Episode objectives with time left"> | <img src="screenshots/episode-map-routes.jpg" width="200" alt="Routes on the Episode map"> |
+| <img src="screenshots/episode-objectives.jpg" width="170" alt="Episode objectives with time left"> | <img src="screenshots/episode-map-routes.jpg" width="170" alt="Routes on the Episode map"> |
 
 On the Episode map, touch and hold an episode in Routes to open its details; tap anywhere to close them.
 
 | Episode details | Story episode details | Episode not reached yet |
 |:---:|:---:|:---:|
-| <img src="screenshots/episode-details-battle.jpg" width="200" alt="Episode details with objective and record"> | <img src="screenshots/episode-details-story.jpg" width="200" alt="Story episode details"> | <img src="screenshots/episode-details-locked.jpg" width="200" alt="Locked episode details"> |
+| <img src="screenshots/episode-details-battle.jpg" width="170" alt="Episode details with objective and record"> | <img src="screenshots/episode-details-story.jpg" width="170" alt="Story episode details"> | <img src="screenshots/episode-details-locked.jpg" width="170" alt="Locked episode details"> |
 
 ## Requirements
 
