@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "010035F022078000",
+ "name": "Sparking Zero Thor companion",
+ "version": "0.40.7",
+ "min_runtime": 17,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "68EDAFD68C7BC1A1"
+  ],
+  "libraries": {
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/010035F022078000.so",
+    "sha256": "cb642bab5ec93df4d58616593d760459f8f190b543e0aefad96c9adb783a8493"
+   }
+  }
+ }
+}

@@ -1,0 +1,71 @@
+# Sparking! ZERO Thor Companion
+
+A second-screen companion for **DRAGON BALL Sparking! ZERO** on [Eden Duo](https://github.com/igawa6/eden-duo), made for dual-screen Android handhelds such as the AYN Thor. The bottom screen becomes a live, touchable panel for the fight on the top screen.
+
+This is an unofficial fan project. It is not affiliated with or endorsed by Bandai Namco, Spike Chunsoft, Bird Studio, Shueisha or Toei Animation. DRAGON BALL and Sparking! ZERO are trademarks of their owners.
+
+## What it shows
+
+- **HUD**: both fighters' health, Ki, Skill Count, Sparking! state, switch and transform readiness.
+- **Battle**: your Blasts, Ultimate, Skills, transformations and team switches as touch buttons, with costs, what you still need, and moves an Episode mission has locked for now.
+- **Objectives**: Zen-Oh's Orders, counted live during real battles (All orders or My fighters), plus the current Episode Battle's objectives and routes.
+- **Stats**: this battle's numbers for your team and the opponent, and your all-time Battle Record.
+
+Until your save has loaded, every tab shows one "Waiting for game data" screen.
+
+## Screenshots
+
+Top: the game. Bottom: the companion on the second screen.
+
+| Battle | HUD | Objectives |
+|:---:|:---:|:---:|
+| ![Battle tab](screenshots/battle.jpg) | ![HUD tab](screenshots/hud.jpg) | ![Objectives tab](screenshots/objectives.jpg) |
+
+| Stats | Move locked by a mission | While the game loads |
+|:---:|:---:|:---:|
+| ![Stats tab](screenshots/stats.jpg) | ![Ultimate locked for now](screenshots/mission-lock.jpg) | ![Waiting for game data](screenshots/waiting.jpg) |
+
+## Requirements
+
+- Eden Duo with dual-screen companion support (package runtime 17 or newer; use a current Eden Duo build).
+- An AYN Thor or another device Eden Duo supports for companions (Android arm64 module).
+- Your own copy of DRAGON BALL Sparking! ZERO (title `010035F022078000`) with update **2.0.76** (executable build ID `68EDAFD68C7BC1A1`). Other game versions are not supported: the companion stays on "Waiting for game data".
+
+## Install
+
+1. Download `010035F022078000.dsmod.zip` from the Releases page.
+2. In Eden Duo, open the game's **Add-ons** menu and install the package.
+3. Start the game. The companion appears on the second screen.
+
+## How it works
+
+- The package contains a layout, a memory map for the supported game build, and a native module. **It contains no game artwork, text, fonts or keys.**
+- Every picture is drawn on your device by the module, from your own installed game: it reads the game's fonts, English text tables and a few UI textures from your game files at runtime, and follows drawing steps stored in the module.
+- To read those files the module finds the game's own pak key in the running game's code. No key is stored in the package or in this repository.
+- The companion only reads game memory, except for the move buttons, which send the same controller inputs you would press. It is meant for offline play: don't use the move buttons in online matches.
+
+## Building from source
+
+The native module is in `module/`.
+
+```sh
+NDK=/path/to/android-ndk-r27c EDEN_SRC=/path/to/eden-duo sh module/build-android.sh
+```
+
+`EDEN_SRC` is an [Eden Duo](https://github.com/igawa6/eden-duo) source checkout (headers only). The result is `module/out/010035F022078000.so`. Package it with the files in `package/` using `tools/build_dualscreen_package.py` from [eden-duo-companions](https://github.com/igawa6/eden-duo-companions):
+
+```sh
+python build_dualscreen_package.py --package package --output out --title-id 010035F022078000 \
+  --name "Sparking Zero Thor companion" --version 0.40.7 --min-runtime 17 \
+  --module android-arm64-v8a=module/out/010035F022078000.so --build-id 68EDAFD68C7BC1A1
+```
+
+### Regenerating the drawing steps
+
+`module/art_recipes_gen.h` holds the companion's drawing steps. They are produced by the Python design code in `companion/` (Pillow, recorded by `companion/rpil`) with `tools/build_art.sh`. Recording needs fonts, textures and English text extracted from **your own** copy of the game; none of that is included here, and it must never be committed. The recorded steps refer to game text and textures by key and name only.
+
+`module/missions_gen.h`, `episode_gen.h` and `routes_gen.h` were generated from the game's data tables by the scripts in `tools/`; they hold IDs, keys and numbers only.
+
+## License
+
+GPL-3.0-or-later (see `LICENSE`). The module includes ooz, which is GPLv3-or-later. Third-party code and its licenses are listed in `THIRD_PARTY_NOTICES.md`.

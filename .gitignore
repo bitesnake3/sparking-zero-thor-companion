@@ -1,0 +1,14 @@
+out/
+__pycache__/
+*.pyc
+# never commit game files, keys or anything extracted from the game
+*.xci
+*.nsp
+*.keys
+*.key
+sz_key.h
+companion/gameart/
+companion/data/
+companion/names.json
+companion/pkg/
+recipes/
