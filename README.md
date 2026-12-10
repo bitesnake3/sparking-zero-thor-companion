@@ -7,7 +7,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Band
 ## What it shows
 
 - **HUD**: both fighters' health, Ki, Skill Count, Sparking! state, switch and transform readiness. While this tab is open, the game's own HUD on the top screen is hidden, so the fight has the whole screen.
-- **Battle**: your Blasts, Ultimate, Skills, transformations and team switches as touch buttons, with costs, what you still need, and moves an Episode mission has locked for now.
+- **Battle**: your Blasts, Ultimate, Skills, transformations and team switches as touch buttons, with their costs, what you still need, and which moves you can use right now.
 - **Objectives**: Zen-Oh's Orders, counted live during real battles, plus the current Episode Battle's objectives and routes.
 - **Stats**: this battle's numbers for your team and the opponent, and your all-time Battle Record.
 
