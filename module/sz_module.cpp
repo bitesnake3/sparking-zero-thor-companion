@@ -17,6 +17,7 @@
 //   name pool blocks = *(main+0x8EAFB90); entry = blocks[idx>>16] + 2*(idx&0xFFFF): u16 hdr, chars
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <cstdio>
@@ -55,6 +56,7 @@
 #include "routes_gen.h"  // Routes view rows (tools/routes_build.py)
 #include "art_tex_gen.h"  // v0.40: game textures the art recipes use
 #include "rt_slots_gen.h"  // v0.39.3: details record-block slot per picture (companion/objectives.py)
+#include "points_gen.h"  // v0.40.11: the data points, read here (companion/design.py write_points_header)
 #include "episode_gen.h"  // Episode Battle text keys (tools/episode_build.py)  // Zen-Oh's Orders table (tools/missions_build.py)
 #include <mutex>  // the pak key is found at run time in the game's own code (FindPakKey); none is shipped
 #include "third_party/bc_decoder/bc_decoder.h"
@@ -427,6 +429,19 @@ std::vector<uint8_t> CropHead(const std::vector<uint8_t>& rgba, int w, int h, in
     return res;
 }
 
+// v0.40.11: the sampler's view of the host. The host asks for a sample every frame (60 a second); the companion
+// reads the game for a full sample at most kSamplePeriod apart and publishes the same values again in between.
+// It also counts the reads, for the log line every 30 s.
+constexpr auto kSamplePeriod = std::chrono::milliseconds(33);
+struct HostProxy {
+    EdenDsmodHostApi api{};
+    const EdenDsmodHostApi* real = nullptr;
+    std::atomic<uint64_t> reads{0};
+    bool recording = false;
+    struct Pub { int kind; std::string name; int64_t i; double f; std::string s; };
+    std::vector<Pub> rec;
+};
+
 struct Instance {
     std::mutex mu;  // guards the containers (load_image runs on the asset worker)
     bool opened = false;
@@ -482,6 +497,10 @@ struct Instance {
     std::vector<std::pair<std::string, int64_t>> obj_good;  // v0.40.1: the last set that had mission data
     std::chrono::steady_clock::time_point save_since{};  // v0.40.9: when the game last said the save has loaded
     bool obj_real = false;  // v0.40.9: this session has read real (non-zero) order progress
+    HostProxy px;  // v0.40.11
+    std::chrono::steady_clock::time_point last_full{}, stat_since{};
+    uint64_t sec_last = 0, sec[10] = {}, full_n = 0, skip_n = 0, full_us = 0;
+    void Mark(int k) { const uint64_t r = px.reads.load(std::memory_order_relaxed); sec[k] += r - sec_last; sec_last = r; }
     std::chrono::steady_clock::time_point st_next{};
     std::vector<std::pair<std::string, int64_t>> st_pub;  // Stats tab values, republished every sample
     std::chrono::steady_clock::time_point ep_next{};
@@ -646,6 +665,7 @@ bool Rd(const EdenDsmodHostApi* host, uint64_t addr, T& out) {
     return addr && host->read_memory(host->userdata, addr, &out, sizeof(T));
 }
 
+std::string RawNameCached(const EdenDsmodHostApi* host, uint32_t idx);
 // Local fighter's costume id, e.g. "0000_40_00"; empty when not in a battle.
 std::string FighterCostume(const EdenDsmodHostApi* host, std::string& why, float* hp = nullptr, uint64_t* pawn_out = nullptr) {
     const uint64_t main = host->main_base;
@@ -677,17 +697,8 @@ std::string FighterCostume(const EdenDsmodHostApi* host, std::string& why, float
     if (pawn_out) *pawn_out = pawn;
     uint32_t fname[2];
     if (!Rd(host, pawn + 0x2388, fname)) { why = "no id"; return {}; }
-    uint64_t blocks = 0, block = 0;
-    if (!Rd(host, main + 0x8EAFB90, blocks) || !blocks) { why = "no names"; return {}; }
-    if (!Rd(host, blocks + uint64_t(fname[0] >> 16) * 8, block) || !block) { why = "no name block"; return {}; }
-    const uint64_t entry = block + uint64_t(fname[0] & 0xFFFF) * 2;
-    uint16_t hdr = 0;
-    if (!Rd(host, entry, hdr) || (hdr & 1)) { why = "bad name"; return {}; }
-    const size_t len = hdr >> 6;
-    if (len == 0 || len > 32) { why = "bad name len"; return {}; }
-    char buf[33] = {};
-    if (!host->read_memory(host->userdata, entry + 2, buf, len)) { why = "name read"; return {}; }
-    std::string s(buf, len);
+    std::string s = RawNameCached(host, fname[0]);
+    if (s.empty() || s.size() > 32) { why = "bad name"; return {}; }
     for (char c : s)
         if (!((c >= '0' && c <= '9') || c == '_')) { why = "id " + s; return {}; }
     if (fname[1] > 0) s += "_" + std::to_string(fname[1] - 1);
@@ -696,7 +707,14 @@ std::string FighterCostume(const EdenDsmodHostApi* host, std::string& why, float
 
 // FName {ComparisonIndex, Number} -> "<chars>[_<Number-1>]" for digit/underscore ids; empty if not one.
 // Plain FName text (any characters), for class-name checks.
+// v0.40.11: FName entries never change once made, so each one is read from the game once per session (Peanuts
+// Native 0.2.0 sends every read through the kernel; the companion's name lookups were most of its reads).
+std::string RawNameCached(const EdenDsmodHostApi* host, uint32_t idx);
 std::string PoolName(const EdenDsmodHostApi* host, uint32_t idx) {
+    std::string s = RawNameCached(host, idx);
+    return s.size() <= 64 ? s : std::string();
+}
+std::string PoolNameUncached(const EdenDsmodHostApi* host, uint32_t idx) {
     uint64_t blocks = 0, block = 0;
     if (!Rd(host, host->main_base + 0x8EAFB90, blocks) || !blocks) return {};
     if (!Rd(host, blocks + uint64_t(idx >> 16) * 8, block) || !block) return {};
@@ -719,19 +737,25 @@ std::string ClassName(const EdenDsmodHostApi* host, uint64_t obj) {
     return PoolName(host, idx);
 }
 
+std::mutex g_name_mu;
+std::unordered_map<uint32_t, std::string> g_names;  // FName index -> text (only names that read cleanly)
+std::string RawNameCached(const EdenDsmodHostApi* host, uint32_t idx) {
+    {
+        std::lock_guard lock(g_name_mu);
+        auto it = g_names.find(idx);
+        if (it != g_names.end()) return it->second;
+    }
+    std::string s = PoolNameUncached(host, idx);
+    if (!s.empty()) {
+        std::lock_guard lock(g_name_mu);
+        if (g_names.size() < 200000) g_names.emplace(idx, s);
+    }
+    return s;
+}
+
 std::string IdName(const EdenDsmodHostApi* host, uint32_t idx, uint32_t number) {
-    const uint64_t main = host->main_base;
-    uint64_t blocks = 0, block = 0;
-    if (!Rd(host, main + 0x8EAFB90, blocks) || !blocks) return {};
-    if (!Rd(host, blocks + uint64_t(idx >> 16) * 8, block) || !block) return {};
-    const uint64_t entry = block + uint64_t(idx & 0xFFFF) * 2;
-    uint16_t hdr = 0;
-    if (!Rd(host, entry, hdr) || (hdr & 1)) return {};
-    const size_t len = hdr >> 6;
-    if (len == 0 || len > 32) return {};
-    char buf[33] = {};
-    if (!host->read_memory(host->userdata, entry + 2, buf, len)) return {};
-    std::string s(buf, len);
+    std::string s = RawNameCached(host, idx);
+    if (s.empty() || s.size() > 32) return {};
     for (char c : s)
         if (!((c >= '0' && c <= '9') || c == '_')) return {};
     if (number > 0) s += "_" + std::to_string(number - 1);
@@ -1823,13 +1847,100 @@ void Stats(Instance* inst, const EdenDsmodHostApi* host, bool in_battle) {
     for (int m = 0; m < 5; ++m) put("sz.st_m" + std::to_string(m) + "_", member[m], ok);
 }
 
-void Sample(void* p, const EdenDsmodHostApi* host) {
-    auto* inst = static_cast<Instance*>(p);
+// v0.40.11: the companion's data points (ki.raw, hp.raw, pawn.ptr, ...), published under the same names the host
+// published them before, with the same meaning (Eden mod_state.cpp ResolvePoint/ReadPoint). The host walked every
+// chain twice a tick (once for the address, once for the value); here each address is read once a sample, so the
+// chains' shared starts (world, game instance, pawn) are read once for all of them.
+void SamplePoints(const EdenDsmodHostApi* host) {
+    // address -> the u64 there, or none when it could not be read (the host's AddressIsSane failing). A null
+    // pointer is followed like the host follows it: the next hop lands near 0 and fails there.
+    std::unordered_map<uint64_t, std::pair<bool, uint64_t>> deref;
+    const auto rd64 = [&](uint64_t a, uint64_t& v) {
+        auto it = deref.find(a);
+        if (it == deref.end()) {
+            uint64_t x = 0;
+            const bool got = a > 0xFFFF && host->read_memory(host->userdata, a, &x, 8);
+            it = deref.emplace(a, std::make_pair(got, got ? x : 0)).first;
+        }
+        v = it->second.second;
+        return it->second.first;
+    };
+    int64_t val[kPointCount];
+    bool ok[kPointCount];
+    // One read per object for the points that sit side by side in it (the fighter's HP, Ki, Skill, cooldowns...):
+    // on Peanuts Native each read of the game's heap is a system call, whatever its size.
+    struct Block { bool tried = false; uint64_t at = 0; std::vector<uint8_t> bytes; };
+    Block block[kGroupCount];
+    const auto read_value = [&](const PointDef& p, uint64_t parent, uint64_t a, void* out, size_t n) {
+        if (p.group >= 0 && p.hops > 0) {
+            Block& b = block[p.group];
+            const uint64_t at = parent + kGroupLo[p.group];
+            if (!b.tried || b.at != at) {
+                b.tried = true;
+                b.at = at;
+                b.bytes.assign(kGroupSpan[p.group], 0);
+                if (parent <= 0xFFFF || !host->read_memory(host->userdata, at, b.bytes.data(), b.bytes.size())) b.bytes.clear();
+            }
+            if (!b.bytes.empty() && a >= at && a + n <= at + b.bytes.size()) {
+                std::memcpy(out, b.bytes.data() + (a - at), n);
+                return true;
+            }
+        }
+        return a > 0xFFFF && host->read_memory(host->userdata, a, out, n);
+    };
+    for (int i = 0; i < kPointCount; ++i) {
+        const PointDef& p = kPoints[i];
+        ok[i] = false;
+        val[i] = 0;
+        uint64_t a = host->main_base + p.base, parent = 0;
+        bool good = true;
+        for (int h = 0; h < p.hops && good; ++h) {
+            const PointHop& hop = p.hop[h];
+            uint64_t next = 0;
+            if (!rd64(a, next)) { good = false; break; }
+            int64_t index = 0;
+            if (hop.bind >= 0 && ok[hop.bind]) index = val[hop.bind];  // the host's ReadIndexPoint(...).value_or(0)
+            parent = next;
+            a = next + uint64_t(hop.offset + index * hop.stride);
+        }
+        if (host->publish_address) host->publish_address(host->userdata, p.name, good ? a : 0);
+        if (!good) continue;
+        static const uint8_t kSize[6] = {1, 2, 4, 4, 8, 4};
+        uint64_t raw = 0;
+        if (!read_value(p, parent, a, &raw, kSize[p.type])) continue;
+        int64_t v = 0;
+        double f = 0;
+        const bool mods = p.shift || p.mask != ~0ULL;
+        if (p.type == 5 && !mods) {
+            float x;
+            uint32_t r32 = uint32_t(raw);
+            std::memcpy(&x, &r32, 4);
+            f = x;
+            v = !(x == x) ? 0 : x >= 9.2e18f ? INT64_MAX : x <= -9.2e18f ? INT64_MIN : int64_t(x);
+        } else {
+            uint64_t r = raw;
+            if (p.type == 3 && !mods) r = uint64_t(int64_t(int32_t(uint32_t(raw))));
+            if (p.shift) r = p.shift >= 64 ? 0 : r >> p.shift;
+            r &= p.mask;
+            v = int64_t(r);
+        }
+        ok[i] = true;
+        val[i] = v;
+        host->publish_i64(host->userdata, p.name, v);
+        if (p.type == 5 && !mods && host->publish_f64) host->publish_f64(host->userdata, p.name, f);
+    }
+}
+
+void SampleFull(Instance* inst, const EdenDsmodHostApi* host) {
+    inst->sec_last = inst->px.reads.load(std::memory_order_relaxed);
+    SamplePoints(host);
+    inst->Mark(9);  // counted with "rest" (sections 0-8 are the module's own reads)
     std::string why;
     float pawn_hp = -1;
     uint64_t pawn = 0;
     const std::string id = FighterCostume(host, why, &pawn_hp, &pawn);
     HudTab(inst, host, !id.empty());
+    inst->Mark(0);
     // Opponent portrait: the fighter our pawn targets (pawn+0x2A80), costume FName at +0x2388.
     {
         std::string op;
@@ -1859,6 +1970,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_i64(host->userdata, ("sz.otf" + std::to_string(i) + "_cost").c_str(), has ? of->second[i] : -1);
         }
     }
+    inst->Mark(1);
     host->publish_i64(host->userdata, "sz.alive", 1);
     {
         std::lock_guard lock(inst->status_mu);
@@ -1869,6 +1981,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     // Team roster (local side): portraits, names and which member is active.
     {
         auto team = id.empty() ? std::vector<Member>{} : LocalTeam(host);
+        inst->Mark(2);
         // Battle start (or Retry): the pawn is gone for a few seconds while loading, then a fighter
         // appears. The game starts the switch cooldown then too (HUD icon empty, ready ~30 s later).
         if (!id.empty() && !inst->had_fighter) {
@@ -1888,9 +2001,13 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                              Rd(host, world + 0x1B8, gi) && gi && Rd(host, gi + 0x1294, pause_mode) && pause_mode == 4;
             host->publish_i64(host->userdata, "sz.tut", tut ? 1 : 0);
         }
+        inst->Mark(3);
         Objectives(inst, host, team, !id.empty(), episode);
+        inst->Mark(4);
         Routes(inst, host, !id.empty(), episode);
+        inst->Mark(5);
         Stats(inst, host, !id.empty());
+        inst->Mark(6);
         host->publish_i64(host->userdata, "sz.team_n", int64_t(team.size()));
         // Transform reach of each member, so a transformed active fighter still maps to its member.
         if (inst->ready)
@@ -2039,6 +2156,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                                has ? (std::string(kBustGPrefix) + team[bench[s2]].costume).c_str() : "");
         }
     }
+    inst->Mark(7);
     // Skill ids: read once per fighter from the game's own BlastForte data assets, once the asset
     // worker has opened the containers (the portrait load does that). Never blocks the sampler.
     const std::string chara = id.size() >= 7 ? id.substr(0, 7) : std::string{};  // "0000_40"
@@ -2124,6 +2242,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             asset[2] = objname(cu, 0x28);
         }
     }
+    inst->Mark(8);
     host->publish_i64(host->userdata, "sz.s1", forte[0] >= 0 ? forte[0] : same ? inst->skill[0] : -1);
     host->publish_i64(host->userdata, "sz.s2", forte[1] >= 0 ? forte[1] : same ? inst->skill[1] : -1);
     host->publish_i64(host->userdata, "sz.mv_b1", mv[0]);
@@ -2198,6 +2317,118 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     if (id != inst->last_face) {
         inst->last_face = id;
         Log(host, EDEN_DSMOD_LOG_INFO, "fighter costume: " + (id.empty() ? std::string("-") : id));
+    }
+    inst->Mark(9);
+}
+
+// v0.40.11: the host functions the sampler sees, forwarding to the real host (userdata = the HostProxy).
+HostProxy* Px(void* u) { return static_cast<HostProxy*>(u); }
+uint64_t PxTick(void* u) { auto* x = Px(u); return x->real->get_tick(x->real->userdata); }
+uint64_t PxHeapBegin(void* u) { auto* x = Px(u); return x->real->get_heap_begin(x->real->userdata); }
+uint64_t PxHeapEnd(void* u) { auto* x = Px(u); return x->real->get_heap_end(x->real->userdata); }
+EdenDsmodBool PxMapped(void* u, uint64_t a, uint64_t n) { auto* x = Px(u); return x->real->is_mapped(x->real->userdata, a, n); }
+EdenDsmodBool PxRead(void* u, uint64_t a, void* o, size_t n) {
+    auto* x = Px(u);
+    x->reads.fetch_add(1, std::memory_order_relaxed);
+    return x->real->read_memory(x->real->userdata, a, o, n);
+}
+const uint8_t* PxReadPtr(void* u, uint64_t a, size_t n) { auto* x = Px(u); return x->real->get_read_pointer(x->real->userdata, a, n); }
+EdenDsmodBool PxWrite(void* u, uint64_t a, const void* i, size_t n) { auto* x = Px(u); return x->real->write_memory(x->real->userdata, a, i, n); }
+void PxLog(void* u, uint32_t l, const char* m) { auto* x = Px(u); x->real->log(x->real->userdata, l, m); }
+void PxBegin(void* u) { auto* x = Px(u); x->real->begin_output(x->real->userdata); }
+void PxEnd(void* u) { auto* x = Px(u); x->real->end_output(x->real->userdata); }
+void PxPubI(void* u, const char* n, int64_t v) {
+    auto* x = Px(u);
+    if (x->recording) x->rec.push_back({0, n, v, 0, {}});
+    x->real->publish_i64(x->real->userdata, n, v);
+}
+void PxPubF(void* u, const char* n, double v) {
+    auto* x = Px(u);
+    if (x->recording) x->rec.push_back({1, n, 0, v, {}});
+    x->real->publish_f64(x->real->userdata, n, v);
+}
+void PxPubT(void* u, const char* n, const char* v) {
+    auto* x = Px(u);
+    if (x->recording) x->rec.push_back({2, n, 0, 0, v ? v : ""});
+    x->real->publish_text(x->real->userdata, n, v);
+}
+void PxPubA(void* u, const char* n, uint64_t v) {
+    auto* x = Px(u);
+    if (x->recording) x->rec.push_back({3, n, int64_t(v), 0, {}});
+    x->real->publish_address(x->real->userdata, n, v);
+}
+void PxPubMap(void* u, const EdenDsmodMapFrame* f) { auto* x = Px(u); x->real->publish_map(x->real->userdata, f); }
+size_t PxRomfs(void* u, const char* p, uint64_t off, void* o, size_t n) { auto* x = Px(u); return x->real->read_romfs(x->real->userdata, p, off, o, n); }
+int64_t PxGetI(void* u, const char* n, int64_t f) { auto* x = Px(u); return x->real->get_i64(x->real->userdata, n, f); }
+double PxGetF(void* u, const char* n, double f) { auto* x = Px(u); return x->real->get_f64(x->real->userdata, n, f); }
+const char* PxGetT(void* u, const char* n) { auto* x = Px(u); return x->real->get_text(x->real->userdata, n); }
+
+void SetUpProxy(HostProxy& px, const EdenDsmodHostApi* host) {
+    px.real = host;
+    std::memset(static_cast<void*>(&px.api), 0, sizeof px.api);
+    const size_t n = host->struct_size >= offsetof(EdenDsmodHostApi, get_tick) && host->struct_size < sizeof px.api
+                         ? host->struct_size : sizeof px.api;
+    std::memcpy(static_cast<void*>(&px.api), host, n);
+    px.api.userdata = &px;
+    auto& a = px.api;
+    a.get_tick = host->get_tick ? PxTick : nullptr;
+    a.get_heap_begin = host->get_heap_begin ? PxHeapBegin : nullptr;
+    a.get_heap_end = host->get_heap_end ? PxHeapEnd : nullptr;
+    a.is_mapped = host->is_mapped ? PxMapped : nullptr;
+    a.read_memory = host->read_memory ? PxRead : nullptr;
+    a.get_read_pointer = host->get_read_pointer ? PxReadPtr : nullptr;
+    a.write_memory = host->write_memory ? PxWrite : nullptr;
+    a.log = host->log ? PxLog : nullptr;
+    a.begin_output = host->begin_output ? PxBegin : nullptr;
+    a.end_output = host->end_output ? PxEnd : nullptr;
+    a.publish_i64 = host->publish_i64 ? PxPubI : nullptr;
+    a.publish_f64 = host->publish_f64 ? PxPubF : nullptr;
+    a.publish_text = host->publish_text ? PxPubT : nullptr;
+    a.publish_address = host->publish_address ? PxPubA : nullptr;
+    a.publish_map = host->publish_map ? PxPubMap : nullptr;
+    a.queue_guest_call = nullptr;
+    a.poll_guest_result = nullptr;
+    if (n > offsetof(EdenDsmodHostApi, read_romfs)) a.read_romfs = host->read_romfs ? PxRomfs : nullptr;
+    if (n > offsetof(EdenDsmodHostApi, get_i64)) a.get_i64 = host->get_i64 ? PxGetI : nullptr;
+    if (n > offsetof(EdenDsmodHostApi, get_f64)) a.get_f64 = host->get_f64 ? PxGetF : nullptr;
+    if (n > offsetof(EdenDsmodHostApi, get_text)) a.get_text = host->get_text ? PxGetT : nullptr;
+}
+
+void Sample(void* p, const EdenDsmodHostApi* host) {
+    auto* inst = static_cast<Instance*>(p);
+    auto& px = inst->px;
+    if (px.real != host) SetUpProxy(px, host);
+    const auto now = std::chrono::steady_clock::now();
+    if (inst->stat_since == std::chrono::steady_clock::time_point{}) inst->stat_since = now;
+    if (px.rec.empty() || now - inst->last_full >= kSamplePeriod) {
+        px.rec.clear();
+        px.recording = true;
+        SampleFull(inst, &px.api);
+        px.recording = false;
+        inst->last_full = now;
+        ++inst->full_n;
+        inst->full_us += uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - now).count());
+    } else {
+        for (const auto& r : px.rec) {
+            if (r.kind == 0) host->publish_i64(host->userdata, r.name.c_str(), r.i);
+            else if (r.kind == 1) host->publish_f64(host->userdata, r.name.c_str(), r.f);
+            else if (r.kind == 2) host->publish_text(host->userdata, r.name.c_str(), r.s.c_str());
+            else host->publish_address(host->userdata, r.name.c_str(), uint64_t(r.i));
+        }
+        ++inst->skip_n;
+    }
+    if (now - inst->stat_since >= std::chrono::seconds(30) && inst->full_n) {
+        static const char* kSec[10] = {"hud", "opponent", "team", "episode", "orders", "routes", "stats", "roster", "moves", "rest"};
+        std::string s = "sampler: " + std::to_string(inst->full_n) + " full samples (" + std::to_string(inst->skip_n) +
+                        " replayed), " + std::to_string(inst->full_us / inst->full_n) + " us each, reads a full sample:";
+        uint64_t all = 0;
+        for (int k = 0; k < 10; ++k) all += inst->sec[k];
+        s += " " + std::to_string(all / inst->full_n);
+        for (int k = 0; k < 10; ++k) s += std::string(" ") + kSec[k] + " " + std::to_string(inst->sec[k] / inst->full_n);
+        Log(host, EDEN_DSMOD_LOG_INFO, s);
+        inst->stat_since = now;
+        inst->full_n = inst->skip_n = inst->full_us = 0;
+        std::memset(inst->sec, 0, sizeof inst->sec);
     }
 }
 

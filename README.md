@@ -57,7 +57,7 @@ On the Episode map, touch and hold an episode in Routes to open its details; tap
 
 ## How it works
 
-- The package contains a layout, a memory map for the supported game build, and a native module. **It contains no game artwork, text, fonts or keys.**
+- The package contains a layout and a native module, which carries the memory map for the supported game build. **It contains no game artwork, text, fonts or keys.**
 - Every picture is drawn on your device by the module, from your own installed game: it reads the game's fonts, English text tables and a few UI textures from your game files at runtime, and follows drawing steps stored in the module.
 - To read those files the module finds the game's own pak key in the running game's code. No key is stored in the package or in this repository.
 - The companion only reads game memory, except for the move buttons, which send the same controller inputs you would press. It is meant for offline play: don't use the move buttons in online matches.
@@ -74,7 +74,7 @@ NDK=/path/to/android-ndk-r27c EDEN_SRC=/path/to/eden-duo sh module/build-android
 
 ```sh
 python build_dualscreen_package.py --package package --output out --title-id 010035F022078000 \
-  --name "Sparking Zero Thor companion" --version 0.40.10 --min-runtime 17 \
+  --name "Sparking Zero Thor companion" --version 0.40.11 --min-runtime 17 \
   --module android-arm64-v8a=module/out/010035F022078000.so --build-id 68EDAFD68C7BC1A1AF50B82AAC83801800000000000000000000000000000000
 ```
 

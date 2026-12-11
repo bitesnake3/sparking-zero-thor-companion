@@ -22,7 +22,8 @@ for name, action in old['actions'].items():
         assert manifest['actions'][name] == action, name
 ids = {p['id'] for p in manifest['pages']}
 assert len(ids) == len(manifest['pages'])
-build_data = json.loads((PACKAGE/'dualscreen/68EDAFD68C7BC1A1.json').read_text())
+build_data = json.loads((Path(__file__).parent/'points.json').read_text())  # v0.40.11: the module reads the points
+assert json.loads((PACKAGE/'dualscreen/68EDAFD68C7BC1A1.json').read_text()) == {'points': {}}
 for name, point in build_data['points'].items():
     origin = point['ptr'][0] if 'ptr' in point else point['addr']
     assert origin.startswith('main+0x'), (name,origin)
