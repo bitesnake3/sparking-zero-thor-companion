@@ -259,6 +259,8 @@ public:
             blocks_[i] = {Le(e, 5), uint32_t(Le(e + 5, 3)), uint32_t(Le(e + 8, 3)), e[11]};
         }
         o += size_t(12) * nblk;
+        // v0.40.12: the compression-method table is checked against the file before it is read.
+        if (nmeth > 255 || mlen > 256 || o + size_t(mlen) * nmeth > size) { err = "truncated methods"; return false; }
         for (uint32_t i = 0; i < nmeth; ++i) {
             std::string m(reinterpret_cast<const char*>(&b[o + size_t(mlen) * i]), mlen);
             m.resize(std::strlen(m.c_str()));
@@ -282,7 +284,9 @@ public:
         if (!get(nf) || nf < 0 || p + size_t(nf) * 12 > dsz) { err = "files"; return false; }
         const size_t fil = p;
         p += size_t(nf) * 12;
-        if (!get(ns) || ns < 0) { err = "strings"; return false; }
+        // v0.40.12: every string takes at least its 4-byte length, so a count the index cannot hold is refused
+        // before anything is allocated for it.
+        if (!get(ns) || ns < 0 || size_t(ns) > (dsz - p) / 4) { err = "strings"; return false; }
         std::vector<std::string> strs(static_cast<size_t>(ns));
         for (auto& s : strs)
             if (!FStr(d.data(), dsz, p, s)) { err = "string"; return false; }
@@ -888,9 +892,21 @@ void* Create(const EdenDsmodHostApi* host, const char*) {
 }
 
 void ArtShutdown();  // sz_art_res.inc
-void Destroy(void* inst) {
+void HudRestore(Instance* inst, const EdenDsmodHostApi* host);
+void Destroy(void* p) {
     ArtShutdown();  // v0.40.2: stop drawing ahead before the containers go
-    delete static_cast<Instance*>(inst);
+    auto* inst = static_cast<Instance*>(p);
+    // v0.40.12: closing the companion while the HUD tab is open puts the game's own HUD back, as leaving
+    // the tab does. px.api reads and writes through the host the last sample used.
+    if (inst && inst->px.real && (!inst->hud_saved.empty() || inst->hud_flag_saved >= 0)) {
+        try {
+            const size_t n = inst->hud_saved.size();
+            HudRestore(inst, &inst->px.api);
+            Log(&inst->px.api, EDEN_DSMOD_LOG_INFO, "closing: the game's HUD put back (" + std::to_string(n) + " widgets)");
+        } catch (...) {
+        }
+    }
+    delete inst;
 }
 
 // Slate roots of the battle HUD widgets, or empty when the HUD cannot be located safely.
@@ -937,7 +953,14 @@ void HudTab(Instance* inst, const EdenDsmodHostApi* host, bool in_battle) {
         return;
     }
     if (want) return;  // HUD not found yet (loading): try again next sample
-    // Leaving the HUD tab (or the battle): put back what we changed, only on widgets still listed.
+    HudRestore(inst, host);
+}
+
+// Leaving the HUD tab (or the battle), or closing the companion: put back what we changed, only on
+// widgets still listed and only where the byte still holds what we wrote.
+void HudRestore(Instance* inst, const EdenDsmodHostApi* host) {
+    const uint64_t flag_addr = host->main_base + 0x9381760;
+    const auto slates = HudSlates(host);
     for (uint64_t sl : slates) {
         auto it = inst->hud_saved.find(sl);
         uint8_t vis = 0;

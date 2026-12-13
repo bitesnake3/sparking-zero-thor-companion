@@ -60,7 +60,8 @@ On the Episode map, touch and hold an episode in Routes to open its details; tap
 - The package contains a layout and a native module, which carries the memory map for the supported game build. **It contains no game artwork, text, fonts or keys.**
 - Every picture is drawn on your device by the module, from your own installed game: it reads the game's fonts, English text tables and a few UI textures from your game files at runtime, and follows drawing steps stored in the module.
 - To read those files the module finds the game's own pak key in the running game's code. No key is stored in the package or in this repository.
-- The companion only reads game memory, except for the move buttons, which send the same controller inputs you would press. It is meant for offline play: don't use the move buttons in online matches.
+- **This companion changes your game.** While the HUD tab is open in a battle, it hides the game's own HUD on the first screen by writing the visibility byte of each top-level HUD widget, and turns off the game's UI invalidation flag so that change is drawn. It puts both back when you leave the tab or the battle, or close the companion.
+- The move buttons send the same controller inputs you would press. Nothing else is written, and your save is not changed. The companion is meant for offline play: don't use the move buttons in online matches.
 
 ## Building from source
 
@@ -74,15 +75,13 @@ NDK=/path/to/android-ndk-r27c EDEN_SRC=/path/to/eden-duo sh module/build-android
 
 ```sh
 python build_dualscreen_package.py --package package --output out --title-id 010035F022078000 \
-  --name "Sparking Zero Thor companion" --version 0.40.11 --min-runtime 17 \
+  --name "Sparking Zero Thor companion" --version 0.40.12 --min-runtime 17 \
   --module android-arm64-v8a=module/out/010035F022078000.so --build-id 68EDAFD68C7BC1A1AF50B82AAC83801800000000000000000000000000000000
 ```
 
-### Regenerating the drawing steps
+### Regenerating the generated files
 
-`module/art_recipes_gen.h` holds the companion's drawing steps. They are produced by the Python design code in `companion/` (Pillow, recorded by `companion/rpil`) with `tools/build_art.sh`. Recording needs fonts, textures and English text extracted from **your own** copy of the game; none of that is included here, and it must never be committed. The recorded steps refer to game text and textures by key and name only.
-
-`module/missions_gen.h`, `episode_gen.h` and `routes_gen.h` were generated from the game's data tables by the scripts in `tools/`; they hold IDs, keys and numbers only.
+`package/dualscreen/manifest.json` and the generated headers in `module/` (`*_gen.h`) are built by the scripts in `companion/` and `tools/` from files extracted from **your own** copy of the game. None of those files are included here, and they must never be committed: the outputs refer to game text by table key and to textures by name only. [`tools/GENERATORS.md`](tools/GENERATORS.md) lists every input, the order to run the scripts in, and which file each one writes.
 
 ## License
 
